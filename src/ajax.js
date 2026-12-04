@@ -1,4 +1,5 @@
 import { jQuery } from "./core.js";
+//comment
 import { document } from "./var/document.js";
 import { rnothtmlwhite } from "./var/rnothtmlwhite.js";
 import { location } from "./ajax/var/location.js";
