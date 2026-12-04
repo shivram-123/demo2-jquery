@@ -1,47 +1,39 @@
-
-name: EY-Earnie Automatic Repository Sync
+name: SCANOSS Automatic Repository Scan
 
 on:
   push:
     branches:
       - '**'
 
-  create:
-    branches:
-      - '**'
-
-  delete:
-    branches:
-      - '**'
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
 
   workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: write
+  checks: write
+  actions: read
 
 jobs:
-  sync-with-earnie:
+  scan:
+    name: Scan Repository Changes
     runs-on: ubuntu-latest
 
     steps:
-      - name: Trigger EY-Earnie Synchronization
-        env:
-          EARNIE_SYNC_URL: ${{ secrets.EARNIE_SYNC_URL }}
-          EARNIE_SYNC_TOKEN: ${{ secrets.EARNIE_SYNC_TOKEN }}
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          if [ -z "$EARNIE_SYNC_URL" ] || [ -z "$EARNIE_SYNC_TOKEN" ]; then
-            echo "Earnie API configuration is missing."
-            exit 1
-          fi
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
-          curl --fail-with-body --silent --show-error \
-            --request POST \
-            --url "$EARNIE_SYNC_URL" \
-            --header "Authorization: Bearer $EARNIE_SYNC_TOKEN" \
-            --header "Content-Type: application/json" \
-            --header "X-GitHub-Event: $GITHUB_EVENT_NAME" \
-            --data-binary "@$GITHUB_EVENT_PATH"
-
-          echo "Earnie synchronization request submitted."
+      - name: Run SCANOSS scan
+        uses: scanoss/gha-code-scan@v1
+        with:
+          scanMode: full
+          scanPath: .
+          scanFiles: true
+          skipSnippets: false
